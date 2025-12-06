@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>دانلودر و استریم ویدیو</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .tabs {
+            display: flex;
+            background: #f5f5f5;
+            border-bottom: 2px solid #ddd;
+        }
+        
+        .tab {
+            flex: 1;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            background: #f5f5f5;
+            border: none;
+            font-size: 1.1em;
+            transition: all 0.3s;
+        }
+        
+        .tab.active {
+            background: white;
+            color: #667eea;
+            font-weight: bold;
+            border-bottom: 3px solid #667eea;
+        }
+        
+        .tab:hover {
+            background: #e8e8e8;
+        }
+        
+        .tab-content {
+            display: none;
+            padding: 30px;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #555;
+        }
+        
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+        
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-danger {
+            background: #e74c3c;
+            color: white;
+        }
+        
+        .btn-success {
+            background: #27ae60;
+            color: white;
+        }
+        
+        .btn-warning {
+            background: #f39c12;
+            color: white;
+        }
+        
+        .download-list, .video-list {
+            margin-top: 20px;
+        }
+        
+        .download-item, .video-item {
+            background: #f9f9f9;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        .download-item h3, .video-item h3 {
+            margin-bottom: 10px;
+            color: #333;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 25px;
+            background: #e0e0e0;
+            border-radius: 12px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            transition: width 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 0.9em;
+        }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            margin: 5px 0;
+        }
+        
+        .status-active {
+            background: #27ae60;
+            color: white;
+        }
+        
+        .status-paused {
+            background: #f39c12;
+            color: white;
+        }
+        
+        .status-complete {
+            background: #3498db;
+            color: white;
+        }
+        
+        .status-error {
+            background: #e74c3c;
+            color: white;
+        }
+        
+        .actions {
+            margin-top: 15px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .btn-small {
+            padding: 8px 15px;
+            font-size: 0.9em;
+        }
+        
+        .alert {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #667eea;
+        }
+        
+        .video-player {
+            width: 100%;
+            max-width: 800px;
+            margin: 20px auto;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+        }
+        
+        video {
+            width: 100%;
+            height: auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎬 دانلودر و استریم ویدیو</h1>
+            <p>سیستم مدیریت دانلود و پخش ویدیو</p>
+        </div>
+        
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('downloads')">📥 دانلودها</button>
+            <button class="tab" onclick="switchTab('videos')">🎥 ویدیوها</button>
+        </div>
+        
+        <div id="downloads" class="tab-content active">
+            <div id="downloadAlert"></div>
+            
+            <h2>افزودن دانلود جدید</h2>
+            <form id="downloadForm" onsubmit="addDownload(event)">
+                <div class="form-group">
+                    <label>لینک دانلود:</label>
+                    <input type="url" id="downloadUrl" required placeholder="https://example.com/file.zip">
+                </div>
+                <div class="form-group">
+                    <label>نام فایل (اختیاری):</label>
+                    <input type="text" id="downloadFilename" placeholder="file.zip">
+                </div>
+                <div class="form-group">
+                    <label>تعداد اتصال همزمان (اختیاری):</label>
+                    <input type="number" id="maxConnections" min="1" max="32" value="16" placeholder="16">
+                </div>
+                <button type="submit" class="btn btn-primary">شروع دانلود</button>
+            </form>
+            
+            <div class="download-list">
+                <h2>لیست دانلودها</h2>
+                <div id="downloadsList">
+                    <div class="loading">در حال بارگذاری...</div>
+                </div>
+            </div>
+        </div>
+        
+        <div id="videos" class="tab-content">
+            <div id="videoAlert"></div>
+            
+            <div class="video-list">
+                <h2>ویدیوهای موجود</h2>
+                <div id="videosList">
+                    <div class="loading">در حال بارگذاری...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        const API_BASE = '/api';
+        
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            
+            event.target.classList.add('active');
+            document.getElementById(tabName).classList.add('active');
+            
+            if (tabName === 'downloads') {
+                loadDownloads();
+            } else if (tabName === 'videos') {
+                loadVideos();
+            }
+        }
+        
+        async function addDownload(e) {
+            e.preventDefault();
+            const url = document.getElementById('downloadUrl').value;
+            const filename = document.getElementById('downloadFilename').value;
+            const maxConnections = document.getElementById('maxConnections').value;
+            
+            const data = { url };
+            if (filename) data.filename = filename;
+            if (maxConnections) data.max_connections = parseInt(maxConnections);
+            
+            try {
+                const response = await fetch(`${API_BASE}/downloads/add`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(data)
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    showAlert('downloadAlert', 'دانلود با موفقیت اضافه شد!', 'success');
+                    document.getElementById('downloadForm').reset();
+                    loadDownloads();
+                } else {
+                    showAlert('downloadAlert', 'خطا: ' + result.message, 'error');
+                }
+            } catch (error) {
+                showAlert('downloadAlert', 'خطا در ارتباط با سرور: ' + error.message, 'error');
+            }
+        }
+        
+        async function loadDownloads() {
+            try {
+                const response = await fetch(`${API_BASE}/downloads/list`);
+                const downloads = await response.json();
+                
+                const listDiv = document.getElementById('downloadsList');
+                
+                if (downloads.length === 0) {
+                    listDiv.innerHTML = '<p>هیچ دانلودی وجود ندارد</p>';
+                    return;
+                }
+                
+                listDiv.innerHTML = downloads.map(download => {
+                    const progress = download.total_length > 0 
+                        ? Math.round((download.completed_length / download.total_length) * 100) 
+                        : 0;
+                    
+                    const speed = download.download_speed 
+                        ? formatBytes(download.download_speed) + '/s' 
+                        : '0 B/s';
+                    
+                    const statusClass = `status-${download.status}`;
+                    
+                    return `
+                        <div class="download-item">
+                            <h3>${download.filename || 'در حال دانلود...'}</h3>
+                            <span class="status-badge ${statusClass}">${getStatusText(download.status)}</span>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: ${progress}%">${progress}%</div>
+                            </div>
+                            <p>سرعت: ${speed} | حجم: ${formatBytes(download.completed_length)} / ${formatBytes(download.total_length || 0)}</p>
+                            <div class="actions">
+                                ${download.status === 'active' ? `<button class="btn btn-warning btn-small" onclick="pauseDownload('${download.gid}')">⏸ توقف</button>` : ''}
+                                ${download.status === 'paused' ? `<button class="btn btn-success btn-small" onclick="resumeDownload('${download.gid}')">▶ ادامه</button>` : ''}
+                                <button class="btn btn-danger btn-small" onclick="removeDownload('${download.gid}')">🗑 حذف</button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            } catch (error) {
+                document.getElementById('downloadsList').innerHTML = 
+                    '<div class="alert alert-error">خطا در بارگذاری دانلودها: ' + error.message + '</div>';
+            }
+        }
+        
+        async function loadVideos() {
+            try {
+                const response = await fetch(`${API_BASE}/stream/videos`);
+                const result = await response.json();
+                const videos = result.videos || [];
+                
+                const listDiv = document.getElementById('videosList');
+                
+                if (videos.length === 0) {
+                    listDiv.innerHTML = '<p>هیچ ویدیویی وجود ندارد</p>';
+                    return;
+                }
+                
+                listDiv.innerHTML = videos.map(video => {
+                    return `
+                        <div class="video-item">
+                            <h3>${video.name}</h3>
+                            <p>حجم: ${formatBytes(video.size)}</p>
+                            <div class="video-player">
+                                <video controls>
+                                    <source src="/api/stream/video/${encodeURIComponent(video.name)}" type="video/mp4">
+                                    مرورگر شما از پخش ویدیو پشتیبانی نمی‌کند.
+                                </video>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            } catch (error) {
+                document.getElementById('videosList').innerHTML = 
+                    '<div class="alert alert-error">خطا در بارگذاری ویدیوها: ' + error.message + '</div>';
+            }
+        }
+        
+        async function pauseDownload(gid) {
+            try {
+                await fetch(`${API_BASE}/downloads/${gid}/pause`, {method: 'POST'});
+                loadDownloads();
+            } catch (error) {
+                showAlert('downloadAlert', 'خطا در توقف دانلود', 'error');
+            }
+        }
+        
+        async function resumeDownload(gid) {
+            try {
+                await fetch(`${API_BASE}/downloads/${gid}/resume`, {method: 'POST'});
+                loadDownloads();
+            } catch (error) {
+                showAlert('downloadAlert', 'خطا در ادامه دانلود', 'error');
+            }
+        }
+        
+        async function removeDownload(gid) {
+            if (!confirm('آیا مطمئن هستید که می‌خواهید این دانلود را حذف کنید؟')) {
+                return;
+            }
+            try {
+                await fetch(`${API_BASE}/downloads/${gid}`, {method: 'DELETE'});
+                loadDownloads();
+            } catch (error) {
+                showAlert('downloadAlert', 'خطا در حذف دانلود', 'error');
+            }
+        }
+        
+        function showAlert(containerId, message, type) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = `<div class="alert alert-${type}">${message}</div>`;
+            setTimeout(() => {
+                container.innerHTML = '';
+            }, 5000);
+        }
+        
+        function formatBytes(bytes) {
+            if (bytes === 0) return '0 B';
+            const k = 1024;
+            const sizes = ['B', 'KB', 'MB', 'GB', 'TB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return Math.round(bytes / Math.pow(k, i) * 100) / 100 + ' ' + sizes[i];
+        }
+        
+        function getStatusText(status) {
+            const statusMap = {
+                'pending': 'در انتظار',
+                'active': 'در حال دانلود',
+                'paused': 'متوقف شده',
+                'complete': 'تکمیل شده',
+                'error': 'خطا',
+                'removed': 'حذف شده'
+            };
+            return statusMap[status] || status;
+        }
+        
+        // Auto-refresh downloads every 3 seconds
+        setInterval(() => {
+            if (document.getElementById('downloads').classList.contains('active')) {
+                loadDownloads();
+            }
+        }, 3000);
+        
+        // Load initial data
+        loadDownloads();
+    </script>
+</body>
+</html>
+
